@@ -1,0 +1,20 @@
+trigger:
+  - main
+
+variables:
+  sqlAdminPassword: 'PLACEHOLDER-NOT-A-REAL-PASSWORD'
+
+stages:
+  - stage: DeployProd
+    jobs:
+      - job: deploy
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: AzureCLI@latest
+            inputs:
+              azureSubscription: 'prod-connection'
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az deployment group create --resource-group rg-prod --template-file azuredeployment/main.bicep --parameters adminPassword=$(sqlAdminPassword)
